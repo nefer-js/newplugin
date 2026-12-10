@@ -1,0 +1,17 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+      - run: cmake --build build -j 3
+      - run: |
+          cd build/ReverseStutter_artefacts/Release
+          codesign --force --deep -s - AU/*.component VST3/*.vst3
+          zip -ry "$GITHUB_WORKSPACE/plugin.zip" AU VST3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReverseStutter-mac
+          path: plugin.zip
